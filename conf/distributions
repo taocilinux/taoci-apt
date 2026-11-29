@@ -1,0 +1,7 @@
+Origin: Kiln
+Label: Kiln GNU/Linux
+Codename: trixie
+Architectures: amd64 arm64
+Components: main
+Description: Kiln GNU/Linux packages for Debian 13 (trixie)
+SignWith: yes
