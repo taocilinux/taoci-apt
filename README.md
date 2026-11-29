@@ -1,7 +1,7 @@
 # kiln-apt
 
 Signed APT repository for Kiln GNU/Linux (Debian 13 "trixie", amd64 and arm64), published with GitHub Pages at
-`https://apt.kiln.mandrusia.tech`.
+`https://kiln.mandrusia.tech/kiln-apt` (the kilnorg Pages domain).
 
 ## How it works
 
@@ -24,4 +24,3 @@ git add debs && git commit -m "kiln-base 26.11-6" && git push
    `gpg --batch --passphrase '' --quick-gen-key "Kiln GNU/Linux Archive <apt@kiln.mandrusia.tech>" ed25519 sign never`
 2. Store it as a repository secret:
    `gpg --armor --export-secret-keys apt@kiln.mandrusia.tech | gh secret set APT_SIGNING_KEY -R kilnorg/kiln-apt`
-3. DNS: `apt.kiln.mandrusia.tech` CNAME `kilnorg.github.io`, then set the custom domain in the repository's Pages settings.

@@ -5,7 +5,7 @@
 <h1>Kiln GNU/Linux APT repository</h1>
 <p>Packages for Kiln GNU/Linux on Debian 13 (trixie), amd64 and arm64. Kiln installs already use this repository.
 To add it to Debian 13 by hand:</p>
-<pre>sudo curl -fsSLo /usr/share/keyrings/kiln-archive-keyring.gpg https://apt.kiln.mandrusia.tech/kiln-archive-keyring.gpg
-printf 'Types: deb\nURIs: https://apt.kiln.mandrusia.tech\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/kiln-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/kiln.sources
+<pre>sudo curl -fsSLo /usr/share/keyrings/kiln-archive-keyring.gpg https://kiln.mandrusia.tech/kiln-apt/kiln-archive-keyring.gpg
+printf 'Types: deb\nURIs: https://kiln.mandrusia.tech/kiln-apt\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/kiln-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/kiln.sources
 sudo apt update</pre>
 <p>Source: <a href="https://github.com/kilnorg/kiln-apt">kilnorg/kiln-apt</a></p>
