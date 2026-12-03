@@ -15,8 +15,8 @@ for d in debs/*.deb; do
 done
 [ "$found" = 1 ] || { echo "build-repo: debs/ has no packages" >&2; exit 1; }
 rm -rf "$out/conf" "$out/db"
-gpg --batch --export "$fpr" > "$out/kiln-archive-keyring.gpg"
-gpg --batch --armor --export "$fpr" > "$out/kiln-archive-keyring.asc"
+gpg --batch --export "$fpr" > "$out/taoci-archive-keyring.gpg"
+gpg --batch --armor --export "$fpr" > "$out/taoci-archive-keyring.asc"
 cp index.html "$out/index.html"
 touch "$out/.nojekyll"
 echo "Built $out (signed by $fpr)"
