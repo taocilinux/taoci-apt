@@ -22,6 +22,9 @@ for set in achilles taoci; do
     fi
     curl -fsSL "$base/$set/SHA256SUMS.sig" -o "$tmp/SHA256SUMS.sig"
     verify_sums "$tmp"
+    if [ ! -s "$tmp/SHA256SUMS" ]; then   # an empty set: the build host withdrew this set's packages
+        echo "$set: empty set, nothing imported"; rm -f "$tmp/SHA256SUMS" "$tmp/SHA256SUMS.sig"; continue
+    fi
     awk '{print $2}' "$tmp/SHA256SUMS" | while read -r f; do
         case "$f" in *[!A-Za-z0-9._+~-]*|''|.*) echo "import-extras: bad file name '$f'" >&2; exit 1 ;; esac
         curl -fsSL "$base/$set/$f" -o "$tmp/$f"
