@@ -11,7 +11,12 @@ cp -r conf "$out/conf"
 found=0
 for d in debs/*.deb; do
     [ -f "$d" ] || continue
-    reprepro -b "$out" includedeb trixie "$d"; found=1
+    for suite in forky trixie; do reprepro -b "$out" includedeb "$suite" "$d"; done; found=1
+done
+# Taoci kernel (scripts/import-kernel.sh): testing only, it is built from forky's linux
+for d in kernel-debs/*.deb; do
+    [ -f "$d" ] || continue
+    reprepro -b "$out" includedeb forky "$d"
 done
 [ "$found" = 1 ] || { echo "build-repo: debs/ has no packages" >&2; exit 1; }
 rm -rf "$out/conf" "$out/db"

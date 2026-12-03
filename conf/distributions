@@ -1,7 +1,16 @@
 Origin: Taoci
 Label: Taoci GNU/Linux
+Suite: testing
+Codename: forky
+Architectures: amd64 arm64
+Components: main
+Description: Taoci GNU/Linux packages for Debian testing (forky)
+SignWith: yes
+
+Origin: Taoci
+Label: Taoci GNU/Linux
 Codename: trixie
 Architectures: amd64 arm64
 Components: main
-Description: Taoci GNU/Linux packages for Debian 13 (trixie)
+Description: Taoci GNU/Linux packages for Debian 13 (trixie); kept for systems installed before the move to testing
 SignWith: yes
