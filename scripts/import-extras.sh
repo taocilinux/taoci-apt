@@ -11,15 +11,22 @@ dest=${1:-extra-debs}
 cd "$(dirname "$0")/.."
 rm -rf "$dest"; mkdir -p "$dest"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
+verify_sums() { # dir: SHA256SUMS must carry the build host's signature (keys/stage-allowed-signers)
+    ssh-keygen -q -Y verify -f "$(dirname "$0")/../keys/stage-allowed-signers" -I taoci-build-host -n taoci-stage \
+        -s "$1/SHA256SUMS.sig" < "$1/SHA256SUMS" >/dev/null ||
+        { echo "::error::SHA256SUMS in $1 is not signed by the Taoci build host"; exit 1; }
+}
 for set in achilles taoci; do
     if ! curl -fsSL "$base/$set/SHA256SUMS" -o "$tmp/SHA256SUMS"; then
         echo "::warning::$base/$set has no staged packages; skipped"; continue
     fi
+    curl -fsSL "$base/$set/SHA256SUMS.sig" -o "$tmp/SHA256SUMS.sig"
+    verify_sums "$tmp"
     awk '{print $2}' "$tmp/SHA256SUMS" | while read -r f; do
         case "$f" in *[!A-Za-z0-9._+~-]*|''|.*) echo "import-extras: bad file name '$f'" >&2; exit 1 ;; esac
         curl -fsSL "$base/$set/$f" -o "$tmp/$f"
     done
     (cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
-    mv "$tmp"/*.deb "$dest/"; rm -f "$tmp/SHA256SUMS"
+    mv "$tmp"/*.deb "$dest/"; rm -f "$tmp/SHA256SUMS" "$tmp/SHA256SUMS.sig"
 done
 ls "$dest"
