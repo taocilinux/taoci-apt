@@ -1,1 +1,1 @@
-taoci-build-host namespaces="taoci-stage" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID9PglSivsrjGT7duHJO6fFPDXFZrR8u7B608Buq5Y0F
+taoci-build-host namespaces="taoci-stage,taoci-release" ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAID9PglSivsrjGT7duHJO6fFPDXFZrR8u7B608Buq5Y0F
