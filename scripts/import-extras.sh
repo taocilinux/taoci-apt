@@ -3,6 +3,7 @@
 # upstream), verify them against SHA256SUMS and leave them in DEST (default
 # extra-debs/). build-repo.sh adds DEST to every suite.
 #   achilles: aupl (achillesorg/AUPL), ah (achillesorg/AchillesHub client)
+#   taoci:    third-party packages Debian lacks (grub-btrfs)
 #   (builder: taoci-gnu-linux packages/achilles/)
 set -eu
 base=${TAOCI_EXTRAS_URL:-https://iso.taocilinux.org/extras}
@@ -10,7 +11,7 @@ dest=${1:-extra-debs}
 cd "$(dirname "$0")/.."
 rm -rf "$dest"; mkdir -p "$dest"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-for set in achilles; do
+for set in achilles taoci; do
     if ! curl -fsSL "$base/$set/SHA256SUMS" -o "$tmp/SHA256SUMS"; then
         echo "::warning::$base/$set has no staged packages; skipped"; continue
     fi
