@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '50 */3 * * *'   # picks up new staged builds: Taoci kernel, aupl, ah (scripts/import-*.sh)
+    - cron: '50 * * * *'   # picks up new staged builds (Taoci kernel, aupl, ah) and release Release files to sign
   workflow_dispatch:
 
 permissions:
@@ -41,6 +41,8 @@ jobs:
         run: scripts/import-extras.sh extra-debs
       - name: Build repository
         run: scripts/build-repo.sh public
+      - name: Sign Taoci release snapshots
+        run: scripts/sign-releases.sh public
       - uses: actions/upload-pages-artifact@v3
         with:
           path: public
