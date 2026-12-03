@@ -1,11 +1,52 @@
 <!doctype html>
+<html lang="en">
+<head>
 <meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Taoci APT repository</title>
-<style>body{font:16px/1.5 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem}pre{background:#f3efe7;padding:1rem;overflow-x:auto}</style>
-<h1>Taoci GNU/Linux APT repository</h1>
-<p>Packages for Taoci GNU/Linux on Debian 13 (trixie), amd64 and arm64. Taoci installs already use this repository.
-To add it to Debian 13 by hand:</p>
+<meta name="description" content="Signed APT repository for Taoci GNU/Linux on Debian 13 (trixie), amd64 and arm64.">
+<link rel="icon" href="/assets/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="/site.css">
+</head>
+<body>
+<header class="top">
+  <div class="top-in">
+    <a class="brand" href="/"><picture><source srcset="/assets/taoci-lockup-on-dark.svg" media="(prefers-color-scheme: dark)"><img src="/assets/taoci-lockup.svg" alt="Taoci GNU/Linux" width="139" height="28"></picture></a>
+    <nav aria-label="Main">
+      <a href="/">Home</a>
+      <a href="/Linux/">Distribution</a>
+      <a href="https://glaze.mandrusia.tech/">Glaze</a>
+      <a href="/taoci-apt/" aria-current="page">APT repository</a>
+      <a href="https://github.com/taocilinux">GitHub</a>
+    </nav>
+  </div>
+</header>
+<main>
+<div class="prose">
+<h1>APT repository</h1>
+<p class="lead">Packages for Taoci GNU/Linux on Debian 13 (trixie), for amd64 and arm64.</p>
+<dl class="facts">
+  <div><dt>Suite</dt><dd>trixie</dd></div>
+  <div><dt>Component</dt><dd>main</dd></div>
+  <div><dt>Key</dt><dd><a href="taoci-archive-keyring.asc">taoci-archive-keyring.asc</a></dd></div>
+</dl>
+<p>Taoci installs already have this repository enabled. To add it to a plain Debian 13 system:</p>
 <pre>sudo curl -fsSLo /usr/share/keyrings/taoci-archive-keyring.gpg https://taocilinux.org/taoci-apt/taoci-archive-keyring.gpg
 printf 'Types: deb\nURIs: https://taocilinux.org/taoci-apt\nSuites: trixie\nComponents: main\nSigned-By: /usr/share/keyrings/taoci-archive-keyring.gpg\n' | sudo tee /etc/apt/sources.list.d/taoci.sources
 sudo apt update</pre>
-<p>Source: <a href="https://github.com/taocilinux/taoci-apt">taocilinux/taoci-apt</a></p>
+<h2>Files</h2>
+<ul>
+  <li><a href="dists/trixie/InRelease">dists/trixie/InRelease</a>: signed release file</li>
+  <li><a href="taoci-archive-keyring.gpg">taoci-archive-keyring.gpg</a>: archive key in binary form</li>
+</ul>
+<p>Packages are added in the <a href="https://github.com/taocilinux/taoci-apt">taocilinux/taoci-apt</a> repository and published on every push to <code>main</code>.</p>
+</div>
+</main>
+<footer>
+  <div class="foot-in">
+    <span>&copy; 2026 Taoci GNU/Linux. Based on Debian, not affiliated with the Debian Project.</span>
+    <nav aria-label="Footer"><a href="/">Home</a> <a href="https://github.com/taocilinux/taoci-apt">Source</a></nav>
+  </div>
+</footer>
+</body>
+</html>
