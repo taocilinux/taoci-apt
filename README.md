@@ -1,15 +1,24 @@
 # taoci-apt
 
-Signed APT repository for Taoci GNU/Linux (Debian 13 "trixie", amd64 and arm64), published with GitHub Pages at
+Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm64; suite `trixie` kept for older installs), published with GitHub Pages at
 `https://taocilinux.org/taoci-apt` (the taocilinux Pages domain).
 
 ## How it works
 
 - `debs/` holds the released `.deb` files (small, architecture `all` for now).
 - On every push to `main`, `.github/workflows/publish.yml` imports the signing key from the `APT_SIGNING_KEY`
-  secret, runs `scripts/build-repo.sh` (reprepro, suite `trixie`, component `main`) and deploys the result to Pages,
+  secret, runs `scripts/import-kernel.sh` and `scripts/build-repo.sh` (reprepro, suites `forky` and `trixie`, component `main`) and deploys the result to Pages,
   together with the public key as `taoci-archive-keyring.gpg` / `.asc`.
 - The generated repository is never committed; only the `.deb` inputs are.
+- The Taoci kernel is too big for git. The build host stages each build at
+  `https://iso.taocilinux.org/kernel/` (taoci-gnu-linux `kernel/`); the workflow, also run daily, fetches the newest,
+  checks `SHA256SUMS`, signs `vmlinuz` with the Secure Boot MOK (secrets `MOK_KEY`, `MOK_CERT`) and adds it to `forky`
+  only. Without those secrets the kernel is skipped with a warning.
+- Packages built from other projects that publish no `.deb` (`aupl` from achillesorg/AUPL, `ah`, the AchillesHub
+  client) are built by the build host when upstream changes (taoci-gnu-linux `packages/achilles/`) and staged at
+  `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite.
+- The workflow runs on push and every 3 hours. The build host mirrors the published repository to R2
+  (`https://repo.taocilinux.org/apt`) every hour.
 
 ## Releasing a package
 
