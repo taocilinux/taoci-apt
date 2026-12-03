@@ -6,6 +6,7 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## How it works
 
 - `debs/` holds the released `.deb` files (small, architecture `all` for now).
+- `debs-forky/` holds packages published to forky (testing) only, such as taoci-base from 26.11-13, which moves APT and os-release to forky. Trixie systems keep the last trixie build until they migrate (`scripts/migrate-to-forky.sh` in taoci-gnu-linux).
 - On every push to `main`, `.github/workflows/publish.yml` imports the signing key from the `APT_SIGNING_KEY`
   secret, runs `scripts/import-kernel.sh` and `scripts/build-repo.sh` (reprepro, suites `forky` and `trixie`, component `main`) and deploys the result to Pages,
   together with the public key as `taoci-archive-keyring.gpg` / `.asc`.
