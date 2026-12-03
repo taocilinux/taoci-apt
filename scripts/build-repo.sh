@@ -9,7 +9,7 @@ fpr=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; 
 rm -rf "$out"; mkdir -p "$out"
 cp -r conf "$out/conf"
 found=0
-for d in debs/*.deb; do
+for d in debs/*.deb extra-debs/*.deb; do
     [ -f "$d" ] || continue
     for suite in forky trixie; do reprepro -b "$out" includedeb "$suite" "$d"; done; found=1
 done

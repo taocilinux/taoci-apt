@@ -14,6 +14,11 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
   `https://iso.taocilinux.org/kernel/` (taoci-gnu-linux `kernel/`); the workflow, also run daily, fetches the newest,
   checks `SHA256SUMS`, signs `vmlinuz` with the Secure Boot MOK (secrets `MOK_KEY`, `MOK_CERT`) and adds it to `forky`
   only. Without those secrets the kernel is skipped with a warning.
+- Packages built from other projects that publish no `.deb` (`aupl` from achillesorg/AUPL, `ah`, the AchillesHub
+  client) are built by the build host when upstream changes (taoci-gnu-linux `packages/achilles/`) and staged at
+  `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite.
+- The workflow runs on push and every 3 hours. The build host mirrors the published repository to R2
+  (`https://repo.taocilinux.org/apt`) every hour.
 
 ## Releasing a package
 

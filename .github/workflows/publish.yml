@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '30 4 * * *'   # picks up new Taoci kernel builds (scripts/import-kernel.sh)
+    - cron: '50 */3 * * *'   # picks up new staged builds: Taoci kernel, aupl, ah (scripts/import-*.sh)
   workflow_dispatch:
 
 permissions:
@@ -37,6 +37,8 @@ jobs:
           MOK_KEY: ${{ secrets.MOK_KEY }}
           MOK_CERT: ${{ secrets.MOK_CERT }}
         run: scripts/import-kernel.sh kernel-debs
+      - name: Import staged packages (aupl, ah)
+        run: scripts/import-extras.sh extra-debs
       - name: Build repository
         run: scripts/build-repo.sh public
       - uses: actions/upload-pages-artifact@v3
