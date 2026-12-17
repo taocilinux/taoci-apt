@@ -1,3 +1,6 @@
-# GitHub releases imported into every suite: <owner/repo> <asset glob for the amd64 .deb>
-# The asset is checked against the release's SHA256SUMS.txt before it goes in.
+# GitHub releases imported into every suite: <owner/repo> <asset glob matching exactly one .deb>
+# Each .deb is checked against the release's SHA256SUMS.txt, or GitHub's asset digest if it has none.
 Comett1225/AbsentMotion *-linux-x86_64.deb
+# sing-box: proxy core for taoci-privacy-plus (not in Debian)
+SagerNet/sing-box sing-box_*_linux_amd64.deb
+SagerNet/sing-box sing-box_*_linux_arm64.deb
