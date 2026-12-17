@@ -1,0 +1,3 @@
+# GitHub releases imported into every suite: <owner/repo> <asset glob for the amd64 .deb>
+# The asset is checked against the release's SHA256SUMS.txt before it goes in.
+Comett1225/AbsentMotion *-linux-x86_64.deb

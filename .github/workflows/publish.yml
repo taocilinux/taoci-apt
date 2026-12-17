@@ -4,7 +4,7 @@ on:
   push:
     branches: [main]
   schedule:
-    - cron: '50 * * * *'   # picks up new staged builds (Taoci kernel, aupl, ah) and release Release files to sign
+    - cron: '50 * * * *'   # picks up new staged builds (Taoci kernel, aupl, ah), new releases in releases.list and release Release files to sign
   workflow_dispatch:
 
 permissions:
@@ -39,6 +39,10 @@ jobs:
         run: scripts/import-kernel.sh kernel-debs
       - name: Import staged packages (aupl, ah)
         run: scripts/import-extras.sh extra-debs
+      - name: Import GitHub release packages (releases.list)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: scripts/import-releases.sh release-debs
       - name: Build repository
         run: scripts/build-repo.sh public
       - name: Sign Taoci release snapshots
