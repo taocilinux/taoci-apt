@@ -18,7 +18,7 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 - Packages built from other projects that publish no `.deb` (`aupl` from achillesorg/AUPL, `ah`, the AchillesHub
   client) are built by the build host when upstream changes (taoci-gnu-linux `packages/achilles/`) and staged at
   `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite.
-- Projects that ship their own `.deb` on GitHub releases (AbsentMotion) are listed in `releases.list`.
+- Projects that ship their own `.deb` on GitHub releases (AbsentMotion, sing-box) are listed in `releases.list`, checked against the release checksums.
   `scripts/import-releases.sh` takes the `.deb` from each latest release, checks it against that release's
   `SHA256SUMS.txt` and adds it to every suite, so a new release lands within the hour.
 - The workflow runs on push and every 3 hours. The build host mirrors the published repository to R2
