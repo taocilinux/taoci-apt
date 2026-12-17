@@ -19,15 +19,15 @@ verify_sums() { # dir: SHA256SUMS must carry the build host's signature (keys/st
         -s "$1/SHA256SUMS.sig" < "$1/SHA256SUMS" >/dev/null ||
         { echo "::error::SHA256SUMS in $1 is not signed by the Taoci build host"; exit 1; }
 }
-name=$(curl -fsSL "$base/latest" | tr -d '[:space:]')
+name=$(curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/latest" | tr -d '[:space:]')
 case "$name" in ''|*/*|.*) echo "import-kernel: bad latest pointer '$name'" >&2; exit 1 ;; esac
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
-curl -fsSL "$base/$name/SHA256SUMS" -o "$tmp/SHA256SUMS"
-curl -fsSL "$base/$name/SHA256SUMS.sig" -o "$tmp/SHA256SUMS.sig"
+curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$name/SHA256SUMS" -o "$tmp/SHA256SUMS"
+curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$name/SHA256SUMS.sig" -o "$tmp/SHA256SUMS.sig"
 verify_sums "$tmp"
 awk '{print $2}' "$tmp/SHA256SUMS" | while read -r f; do
     case "$f" in *[!A-Za-z0-9._+~-]*|'') echo "import-kernel: bad file name '$f'" >&2; exit 1 ;; esac
-    curl -fsSL "$base/$name/$f" -o "$tmp/$f"
+    curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$name/$f" -o "$tmp/$f"
 done
 (cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
 umask 077
