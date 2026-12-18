@@ -33,7 +33,36 @@ done
 umask 077
 printf '%s\n' "$MOK_KEY" > "$tmp/mok.key"; printf '%s\n' "$MOK_CERT" > "$tmp/mok.crt"
 umask 022
+# Signing is not reproducible (sbsign stamps the time, dpkg-deb the mtimes): re-signing every hour published the
+# same version with new bytes, so apt caches and mirrors saw hash mismatches and aptly on the build host refused
+# the package. Reuse the signed .deb already published for this exact version: the release archive first (what
+# installed systems have), then this repository. Each index is checked against the archive key (imported by the
+# workflow before this step) and each candidate against the MOK certificate. Sign only a version not seen before.
+gpg --batch --export > "$tmp/archive.gpg"
+reuse_urls=${TAOCI_KERNEL_REUSE:-"https://repo.taocilinux.org/taoci/dists/current https://repo.taocilinux.org/taoci/dists/current-updates https://taocilinux.org/taoci-apt/dists/forky"}
+reuse() { # staged.deb: replace it with a published, MOK-signed copy of the same package and version
+    pkg=$(dpkg-deb -f "$1" Package); ver=$(dpkg-deb -f "$1" Version); arch=$(dpkg-deb -f "$1" Architecture)
+    for d in $reuse_urls; do
+        r="$tmp/reuse"; rm -rf "$r"; mkdir -p "$r"
+        curl -fsSL --retry 3 --connect-timeout 20 "$d/InRelease" -o "$r/InRelease" 2>/dev/null || continue
+        gpgv --keyring "$tmp/archive.gpg" --output "$r/Release" "$r/InRelease" 2>/dev/null || continue
+        curl -fsSL --retry 3 --connect-timeout 20 "$d/main/binary-$arch/Packages" -o "$r/Packages" 2>/dev/null || continue
+        want=$(awk -v f="main/binary-$arch/Packages" '/^SHA256:/{s=1;next} /^[^ ]/{s=0} s && $3==f {print $1}' "$r/Release")
+        [ -n "$want" ] && [ "$(sha256sum < "$r/Packages" | cut -d' ' -f1)" = "$want" ] || continue
+        set -- "$1" $(awk -v p="$pkg" -v v="$ver" '/^Package: /{q=($2==p)} /^Version: /{w=($2==v)}
+            /^Filename: /{f=$2} /^SHA256: /{h=$2} /^$/{if(q&&w&&f!=""){print f, h; exit} q=w=0; f=h=""}
+            END{if(q&&w&&f!="")print f, h}' "$r/Packages" | head -1)
+        [ -n "${2:-}" ] || continue
+        curl -fsSL --retry 3 --connect-timeout 20 "${d%/dists/*}/$2" -o "$r/pkg.deb" 2>/dev/null || continue
+        [ "$(sha256sum < "$r/pkg.deb" | cut -d' ' -f1)" = "$3" ] || continue
+        dpkg-deb -x "$r/pkg.deb" "$r/x"
+        for v in "$r"/x/boot/vmlinuz-*; do sbverify --cert "$tmp/mok.crt" "$v" >/dev/null 2>&1 || continue 2; done
+        mv "$r/pkg.deb" "$1"; echo "reused the published $pkg $ver from $d"; return 0
+    done
+    return 1
+}
 for f in "$tmp"/linux-image-[0-9]*.deb; do
+    reuse "$f" && continue
     x="$tmp/x"; rm -rf "$x"; dpkg-deb -R "$f" "$x"
     for v in "$x"/boot/vmlinuz-*; do
         sbsign --key "$tmp/mok.key" --cert "$tmp/mok.crt" --output "$v.signed" "$v"
