@@ -37,7 +37,7 @@ jobs:
           MOK_KEY: ${{ secrets.MOK_KEY }}
           MOK_CERT: ${{ secrets.MOK_CERT }}
         run: scripts/import-kernel.sh kernel-debs
-      - name: Import staged packages (aupl, ah)
+      - name: Import staged packages (aupl, ah, grub-btrfs, desktop)
         run: scripts/import-extras.sh extra-debs
       - name: Import GitHub release packages (releases.list)
         env:

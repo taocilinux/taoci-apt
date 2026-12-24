@@ -6,7 +6,7 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## How it works
 
 - `debs/` holds the released `.deb` files (small, architecture `all` for now).
-- `debs-forky/` holds packages published to forky (testing) only, such as taoci-base from 26.11-13, which moves APT and os-release to forky. Trixie systems keep the last trixie build until they migrate (`scripts/migrate-to-forky.sh` in taoci-gnu-linux).
+- `debs-forky/` holds packages published to forky (testing) only: taoci-base from 26.11-13 on, which moves APT and os-release to forky, and the packages that need it (taoci-tuning, taoci-security-defaults, taoci-snapshot, taoci-tools-helper). Trixie systems keep taoci-base 26.11-11 from `debs/` until they migrate (`scripts/migrate-to-forky.sh` in taoci-gnu-linux).
 - On every push to `main`, `.github/workflows/publish.yml` imports the signing key from the `APT_SIGNING_KEY`
   secret, runs `scripts/import-kernel.sh` and `scripts/build-repo.sh` (reprepro, suites `forky` and `trixie`, component `main`) and deploys the result to Pages,
   together with the public key as `taoci-archive-keyring.gpg` / `.asc`.
@@ -17,7 +17,9 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
   only. Without those secrets the kernel is skipped with a warning.
 - Packages built from other projects that publish no `.deb` (`aupl` from achillesorg/AUPL, `ah`, the AchillesHub
   client) are built by the build host when upstream changes (taoci-gnu-linux `packages/achilles/`) and staged at
-  `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite.
+  `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite, together with the
+  `taoci` set (grub-btrfs). The `desktop` set (Glaze and the Taoci apps) is built against Taoci 26.12 and goes to
+  `forky` only. A set that is not staged is skipped with a warning.
 - Projects that ship their own `.deb` on GitHub releases (AbsentMotion, sing-box) are listed in `releases.list`, checked against the release checksums.
   `scripts/import-releases.sh` takes the `.deb` from each latest release, checks it against that release's
   `SHA256SUMS.txt` and adds it to every suite, so a new release lands within the hour.
@@ -27,9 +29,12 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## Releasing a package
 
 ```bash
-scripts/add-deb.sh path/to/taoci-base_26.11-6_all.deb
-git add debs && git commit -m "taoci-base 26.11-6" && git push
+scripts/add-deb.sh --forky path/to/taoci-base_26.12-4_all.deb   # without --forky: debs/, both suites
+git add debs debs-forky && git commit -m "taoci-base 26.12-4" && git push
 ```
+
+Installed systems read `https://repo.taocilinux.org/taoci`, which takes new versions from the `forky` suite here once
+a day (taoci-infra `release/refresh.sh`).
 
 ## One-time setup (maintainer)
 
