@@ -1,5 +1,6 @@
 #!/bin/sh
-# Build the signed APT repository from debs/*.deb (forky and trixie) and debs-forky/*.deb (forky) into OUT.
+# Build the signed APT repository from debs/*.deb (forky and trixie) and debs-forky/*.deb (forky) into OUT, plus
+# what the import scripts fetched.
 # Needs reprepro and a GnuPG secret key in the default keyring (CI imports APT_SIGNING_KEY).
 set -eu
 out=${1:-public}
@@ -13,10 +14,11 @@ for d in debs/*.deb extra-debs/*.deb release-debs/*.deb; do
     [ -f "$d" ] || continue
     for suite in forky trixie; do reprepro -b "$out" includedeb "$suite" "$d"; done; found=1
 done
-# Testing only: the Taoci kernel (scripts/import-kernel.sh, built from forky's linux) and debs-forky/,
-# packages that must not reach trixie systems (taoci-base >= 26.11-13 moves APT and os-release to forky;
-# a trixie system moves with scripts/migrate-to-forky.sh in taocilinux/taoci-gnu-linux first).
-for d in kernel-debs/*.deb debs-forky/*.deb; do
+# Testing only: the Taoci kernel (scripts/import-kernel.sh, built from forky's linux), the desktop set
+# (scripts/import-extras.sh, built against 26.12) and debs-forky/, packages that must not reach trixie systems
+# (taoci-base >= 26.11-13 moves APT and os-release to forky and taoci-tuning breaks older ones; a trixie system
+# moves with scripts/migrate-to-forky.sh in taocilinux/taoci-gnu-linux first).
+for d in kernel-debs/*.deb extra-debs-forky/*.deb debs-forky/*.deb; do
     [ -f "$d" ] || continue
     reprepro -b "$out" includedeb forky "$d"
 done

@@ -1,22 +1,24 @@
 #!/bin/sh
 # Fetch packages the build host builds from other projects' sources (no releases
 # upstream), verify them against SHA256SUMS and leave them in DEST (default
-# extra-debs/). build-repo.sh adds DEST to every suite.
+# extra-debs/) or DEST-forky. build-repo.sh adds DEST to every suite and DEST-forky to forky only.
 #   achilles: aupl (achillesorg/AUPL), ah (achillesorg/AchillesHub client)
 #   taoci:    third-party packages Debian lacks (grub-btrfs)
+#   desktop:  Glaze and the Taoci apps, forky only: they are built against Taoci 26.12
 #   (builder: taoci-gnu-linux packages/achilles/)
 set -eu
 base=${TAOCI_EXTRAS_URL:-https://iso.taocilinux.org/extras}
 dest=${1:-extra-debs}
 cd "$(dirname "$0")/.."
-rm -rf "$dest"; mkdir -p "$dest"
+rm -rf "$dest" "$dest-forky"; mkdir -p "$dest" "$dest-forky"
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 verify_sums() { # dir: SHA256SUMS must carry the build host's signature (keys/stage-allowed-signers)
     ssh-keygen -q -Y verify -f "$(dirname "$0")/../keys/stage-allowed-signers" -I taoci-build-host -n taoci-stage \
         -s "$1/SHA256SUMS.sig" < "$1/SHA256SUMS" >/dev/null ||
         { echo "::error::SHA256SUMS in $1 is not signed by the Taoci build host"; exit 1; }
 }
-for set in achilles taoci; do
+for set in achilles taoci desktop; do
+    case "$set" in desktop) into=$dest-forky ;; *) into=$dest ;; esac
     if ! curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$set/SHA256SUMS" -o "$tmp/SHA256SUMS"; then
         echo "::warning::$base/$set has no staged packages; skipped"; continue
     fi
@@ -30,6 +32,6 @@ for set in achilles taoci; do
         curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$set/$f" -o "$tmp/$f"
     done
     (cd "$tmp" && sha256sum -c --quiet SHA256SUMS)
-    mv "$tmp"/*.deb "$dest/"; rm -f "$tmp/SHA256SUMS" "$tmp/SHA256SUMS.sig"
+    mv "$tmp"/*.deb "$into/"; rm -f "$tmp/SHA256SUMS" "$tmp/SHA256SUMS.sig"
 done
-ls "$dest"
+ls "$dest" "$dest-forky"
