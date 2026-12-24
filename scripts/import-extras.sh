@@ -3,7 +3,7 @@
 # upstream), verify them against SHA256SUMS and leave them in DEST (default
 # extra-debs/) or DEST-forky. build-repo.sh adds DEST to every suite and DEST-forky to forky only.
 #   achilles: aupl (achillesorg/AUPL), ah (achillesorg/AchillesHub client)
-#   taoci:    third-party packages Debian lacks (grub-btrfs)
+#   taoci:    packages too big or too foreign for this git (taoci-grub-theme, grub-btrfs)
 #   desktop:  Glaze and the Taoci apps, forky only: they are built against Taoci 26.12
 #   (builder: taoci-gnu-linux packages/achilles/)
 set -eu
