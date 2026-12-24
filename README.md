@@ -6,7 +6,7 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## How it works
 
 - `debs/` holds the released `.deb` files (small, architecture `all` for now).
-- `debs-forky/` holds packages published to forky (testing) only: taoci-base from 26.11-13 on, which moves APT and os-release to forky, and the packages that need it (taoci-tuning, taoci-security-defaults, taoci-snapshot, taoci-tools-helper). Trixie systems keep taoci-base 26.11-11 from `debs/` until they migrate (`scripts/migrate-to-forky.sh` in taoci-gnu-linux).
+- `debs-forky/` holds packages published to forky (testing) only: taoci-base from 26.11-13 on, which moves APT and os-release to forky, and the packages that need it (taoci-tuning, taoci-security-defaults, taoci-snapshot, taoci-tools-helper, taoci-no-glaze, taoci-no-apps). Trixie systems keep taoci-base 26.11-11 from `debs/` until they migrate (`scripts/migrate-to-forky.sh` in taoci-gnu-linux).
 - On every push to `main`, `.github/workflows/publish.yml` imports the signing key from the `APT_SIGNING_KEY`
   secret, runs `scripts/import-kernel.sh` and `scripts/build-repo.sh` (reprepro, suites `forky` and `trixie`, component `main`) and deploys the result to Pages,
   together with the public key as `taoci-archive-keyring.gpg` / `.asc`.
@@ -29,8 +29,8 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## Releasing a package
 
 ```bash
-scripts/add-deb.sh --forky path/to/taoci-base_26.12-6_all.deb   # without --forky: debs/, both suites
-git add debs debs-forky && git commit -m "taoci-base 26.12-6" && git push
+scripts/add-deb.sh --forky path/to/taoci-base_26.12-7_all.deb   # without --forky: debs/, both suites
+git add debs debs-forky && git commit -m "taoci-base 26.12-7" && git push
 ```
 
 Installed systems read `https://repo.taocilinux.org/taoci`, which takes new versions from the `forky` suite here once
