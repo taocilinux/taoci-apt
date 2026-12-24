@@ -29,8 +29,8 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 ## Releasing a package
 
 ```bash
-scripts/add-deb.sh --forky path/to/taoci-base_26.12-4_all.deb   # without --forky: debs/, both suites
-git add debs debs-forky && git commit -m "taoci-base 26.12-4" && git push
+scripts/add-deb.sh --forky path/to/taoci-base_26.12-6_all.deb   # without --forky: debs/, both suites
+git add debs debs-forky && git commit -m "taoci-base 26.12-6" && git push
 ```
 
 Installed systems read `https://repo.taocilinux.org/taoci`, which takes new versions from the `forky` suite here once
