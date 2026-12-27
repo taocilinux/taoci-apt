@@ -18,7 +18,8 @@ Signed APT repository for Taoci GNU/Linux (Debian testing "forky", amd64 and arm
 - Packages built from other projects that publish no `.deb` (`aupl` from achillesorg/AUPL, `ah`, the AchillesHub
   client) are built by the build host when upstream changes (taoci-gnu-linux `packages/achilles/`) and staged at
   `https://iso.taocilinux.org/extras/`; `scripts/import-extras.sh` adds them to every suite, together with the
-  `taoci` set (grub-btrfs, taoci-grub-theme). The `desktop` set (Glaze and the Taoci apps) is built against Taoci 26.12 and goes to
+  `taoci` set (grub-btrfs, taoci-grub-theme). The `desktop` set (Glaze and the Taoci apps) and
+  the `init` set (dinit, taoci-dinit) are built against Taoci 26.12 and go to
   `forky` only. A set that is not staged is skipped with a warning.
 - Projects that ship their own `.deb` on GitHub releases (AbsentMotion, sing-box) are listed in `releases.list`, checked against the release checksums.
   `scripts/import-releases.sh` takes the `.deb` from each latest release, checks it against that release's
