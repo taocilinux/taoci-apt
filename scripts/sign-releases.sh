@@ -19,7 +19,7 @@ signers=${STAGE_SIGNERS:-"$(cd "$(dirname "$0")/.." && pwd)/keys/stage-allowed-s
 fpr=$(gpg --batch --list-secret-keys --with-colons | awk -F: '/^fpr/{print $10; exit}')
 tmp=$(mktemp -d); trap 'rm -rf "$tmp"' EXIT
 mkdir -p "$out"
-ok_suite() { echo "$1" | grep -Eqx '([0-9]{2}\.[0-9]{2}|current)(-updates|-security)?'; }
+ok_suite() { echo "$1" | grep -Eqx '([0-9]{2}\.[0-9]{2}|current)(-updates|-security|-source)?'; }
 carry() {  # suite: keep serving the previous signatures, so ari's push-signed.sh still has a matching pair
   mkdir -p "$out/$1"
   for f in InRelease Release.gpg; do curl -fsSL --retry 3 -o "$out/$1/$f" "$prev/$1/$f" 2>/dev/null || rm -f "$out/$1/$f"; done
