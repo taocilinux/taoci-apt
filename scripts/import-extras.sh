@@ -5,6 +5,7 @@
 #   achilles: aupl (achillesorg/AUPL), ah (achillesorg/AchillesHub client)
 #   taoci:    packages too big or too foreign for this git (taoci-grub-theme, grub-btrfs)
 #   desktop:  Glaze and the Taoci apps, forky only: they are built against Taoci 26.12
+#   init:     dinit and taoci-dinit, forky only: an init system must match the libraries it was built against
 #   (builder: taoci-gnu-linux packages/achilles/)
 set -eu
 base=${TAOCI_EXTRAS_URL:-https://iso.taocilinux.org/extras}
@@ -17,8 +18,8 @@ verify_sums() { # dir: SHA256SUMS must carry the build host's signature (keys/st
         -s "$1/SHA256SUMS.sig" < "$1/SHA256SUMS" >/dev/null ||
         { echo "::error::SHA256SUMS in $1 is not signed by the Taoci build host"; exit 1; }
 }
-for set in achilles taoci desktop; do
-    case "$set" in desktop) into=$dest-forky ;; *) into=$dest ;; esac
+for set in achilles taoci desktop init; do
+    case "$set" in desktop|init) into=$dest-forky ;; *) into=$dest ;; esac
     if ! curl -fsSL --retry 5 --retry-connrefused --connect-timeout 20 "$base/$set/SHA256SUMS" -o "$tmp/SHA256SUMS"; then
         echo "::warning::$base/$set has no staged packages; skipped"; continue
     fi
