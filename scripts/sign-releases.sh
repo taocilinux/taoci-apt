@@ -6,7 +6,7 @@
 # <out>/release-sign/<suite>/ on Pages; ari's release/push-signed.sh (taocilinux/taoci-infra) checks them
 # and uploads the suite to R2. The archive key never leaves CI.
 # A Release is signed only if: Release.sig verifies against keys/stage-allowed-signers, Origin is Taoci,
-# Suite is the staged name and a release suite (NN.NN or current, with -updates/-security), and its Date is not older than the copy signed before (no replay). A suite that
+# Suite is the staged name and a release suite (NN.NN or current, with -updates, -security or -source), and its Date is not older than the copy signed before (no replay). A suite that
 # fails is skipped with a warning and keeps its previous signatures; a missing stage is not an error.
 # Trust: for the release suites the archive key signs what ari's staging key signed; the suite allowlist
 # keeps that delegation away from /apt (forky), which CI indexes itself.
