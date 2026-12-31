@@ -22,6 +22,11 @@ for d in kernel-debs/*.deb extra-debs-forky/*.deb debs-forky/*.deb; do
     [ -f "$d" ] || continue
     reprepro -b "$out" includedeb forky "$d"
 done
+# Glaze built for trixie
+for d in extra-debs-trixie/*.deb; do
+    [ -f "$d" ] || continue
+    reprepro -b "$out" includedeb trixie "$d"
+done
 [ "$found" = 1 ] || { echo "build-repo: debs/ has no packages" >&2; exit 1; }
 rm -rf "$out/conf" "$out/db"
 gpg --batch --export "$fpr" > "$out/taoci-archive-keyring.gpg"
